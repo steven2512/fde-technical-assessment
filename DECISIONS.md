@@ -69,3 +69,93 @@
 
      - Suggest next family to move up:
        - It improves utilization but an optimization rather a huge ROI action.
+
+
+# V: Design and feature build
+## Data Model:
+### lessons_export.csv
+- lesson_id
+- date
+- start_time
+- duration_min
+- student
+- tutor_id
+- room
+- status
+
+
+### tutors.csv
+- tutor_id
+- tutor_name
+
+## How do I reprent a booking cancelled after tutor was told?
+
+- I would keep a separate change record containing the original booking, the new details, and when the change happened
+
+- This improves the auditability of our records for future optimization.
+
+## Which rule do I enforce in the database and in code
+
+### In database:
+- lesson_id: should be unique
+- tutor_id: lesson should reference an existent tutor_id
+- status: should only hold values that are predefined
+
+-> reason: basic data integrity rules
+
+### In Code:
+- Same student cannot have overlapped booking
+- same tutor cannot have overlapped booking
+- same room cannot have overlapped booking
+
+-> reason: more nuances and more comparisons between multiple lessons
+
+
+## API shape
+
+This conflict detection feature exposes this endpoint:
+
+`GET /conflicts`
+
+This returns all conflicts found in the lesson data, including the conflict type and the lessons involved.
+
+### Student overlap
+
+```json
+{
+  "type": "student_overlap",
+  "student": "Nguyen Van A",
+  "lesson_ids": ["L10", "L14"]
+}
+```
+
+### Tutor overlap
+
+```json
+{
+  "type": "tutor_overlap",
+  "tutor_id": "T03",
+  "lesson_ids": ["L08", "L11"]
+}
+```
+
+### Room overlap
+
+```json
+{
+  "type": "room_overlap",
+  "room": "Room 2",
+  "lesson_ids": ["L05", "L09"]
+}
+```
+
+## Alternative but rejected endpoint
+
+I did consider `POST /conflicts/fix`
+
+This basically does the moving and also reassigning the lessons
+
+However, this feature is invasive and could potentially create new conflicts, or unapproved behaviours (by the onwer).
+
+For a quick prototype and also a safer version, this sytem only detects and reports conflicts.
+
