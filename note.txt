@@ -1,0 +1,28 @@
+Facts:
+- 12 tutors
+- 200 families
+- 6 rooms
+- Tuesday - Sunday (close Monday)
+- 60 or 90 mins lesson
+- 16:00 cut off schedule finish today for tomorrow
+Lesson rules:
+- 1 to 1 lesson - 1 tutor - 1 student - at 1 time 60 or 90 minute long
+Receptionist behavior:
+- 7 AM message a tutor based on the spreadsheet
+- If a student cancels, she calls the next student of same tutor to consider moving up
+Current problems:
+- Owner reports:
+Student can book overlapping sessions (e.g: 9AM room 1 for Math, 9:30AM room 2 for English, while Math lasts 60 mins)
+
+- Receptionist reports:
+A student cancels at night, tutor scheduled for that student in the morning has already left without knowing
+2 students can be in the same session at once, however, families actually like it.
+
+-Tutor reports:
+Same issue receptionist reports
+
+
+Rules:
+- No tutor > 6 bookings / day (owner wants it enforced, but Mai doesn't care)
+- <= 4 hours cancel -> full charge
+
