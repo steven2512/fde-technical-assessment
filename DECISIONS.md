@@ -2,7 +2,13 @@
 
 1. Do you want the 6 booking / tutor / day rule to be strictly enforced or just a warning?
 
+    - If strictly enforced, I would block a booking that pushes a tutor above 6 lessons.
+    - If it is only a warning, I would still allow the booking but show the problem to the receptionist.
+
 2. Do you want a single session to never have 2 students at once or just a warning?
+
+    - If never allowed, shared sessions would be treated as conflicts.
+    - If they are allowed, I would need to distinguish shared sessions from accidental overlaps.
 
     - Bonus question:
         - if shared classroom is allowed, up to how many students are allowed in the same room?
@@ -15,7 +21,19 @@
 
 3. The lesson is said to be "final" at 16:00 today for tomorrow's schedule, however, changes can still happen after that. So "final" is looser than expected.
 
-# III. This tool likely needs:
+# III. Assumptions I made
+
+1. Cancelled lessons no longer occupy the student, tutor or room slot.
+
+2. A no-show still counts as a booked lesson because the tutor and room were still reserved for that time.
+
+3. Back-to-back lessons are not considered overlapping. For example, one lesson ending at 10:00 and another starting at 10:00 is valid.
+
+4. For this prototype, conflicts are reported but not automatically fixed.
+
+5. This conflict detection feature does not depend on the current date, so I do not use the real system clock or a pinned "today" value.
+
+# IV. This tool likely needs:
 
 1. Conflict dection system
    - Detect overlapping student/tutor/room bookings
@@ -37,7 +55,7 @@
 
 7. Suggest the next family to move up to the empty spot
 
-# IV. What feature do I choose?
+# V. What feature do I choose?
 
 1. Chosen feature:
    - Conflict dection system
@@ -70,9 +88,10 @@
      - Suggest next family to move up:
        - It improves utilization but an optimization rather a huge ROI action.
 
+# VI: Design and feature build
 
-# V: Design and feature build
 ## Data Model:
+
 ### lessons_export.csv
 - lesson_id
 - date
@@ -83,33 +102,39 @@
 - room
 - status
 
-
 ### tutors.csv
 - tutor_id
 - tutor_name
 
-## How do I reprent a booking cancelled after tutor was told?
+## How do I reprent a booking cancelled or moved after tutor was told?
 
-- I would keep a separate change record containing the original booking, the new details, and when the change happened
+- I would not delete the original booking information.
 
-- This improves the auditability of our records for future optimization.
+- For a cancelled booking, I would keep the lesson and record its status as cancelled.
+
+- For a moved booking, I would keep a separate change record containing the original booking, the new details, and when the change happened.
+
+- This improves the auditability of our records and makes it possible to know what the tutor was originally told.
 
 ## Which rule do I enforce in the database and in code
 
-### In database:
+### In a production database:
+
 - lesson_id: should be unique
 - tutor_id: lesson should reference an existent tutor_id
 - status: should only hold values that are predefined
 
--> reason: basic data integrity rules
+-> reason: these are basic data integrity rules that should be difficult to break.
+
+- This prototype does not use a database. The supplied CSV files are treated as read-only seed data.
 
 ### In Code:
+
 - Same student cannot have overlapped booking
 - same tutor cannot have overlapped booking
 - same room cannot have overlapped booking
 
 -> reason: more nuances and more comparisons between multiple lessons
-
 
 ## API shape
 
@@ -159,3 +184,34 @@ However, this feature is invasive and could potentially create new conflicts, or
 
 For a quick prototype and also a safer version, this sytem only detects and reports conflicts.
 
+# VII. If I had another week
+
+1. I would add proper booking and change history storage so changes after 16:00 can be tracked without overwriting what the tutor was originally told.
+
+2. I would add a daily tutor schedule view so tutors and receptionists have one clear source of truth.
+
+3. Once the owner clarifies the shared-session and 6-booking rules, I would either enforce them or show warnings depending on the decision.
+
+# VIII. What I know is weak
+
+1. The prototype reads directly from CSV files and does not have persistent database storage.
+
+2. Conflict detection compares lessons against each other in application code. This is simple and fine for the small seed dataset, but would need to be improved if the number of bookings became much larger.
+
+3. The system reports conflicts but does not provide a workflow for staff to resolve them.
+
+# IX. Where AI assisted
+
+- I used an AI assistant to help me break down the assessment requirements, discuss possible feature priorities, and explain unfamiliar Python and FastAPI concepts.
+
+- It also assisted with the initial structure of the conflict detection code.
+
+- I reviewed the implementation while building it and kept the final version small enough that I can explain the logic myself.
+
+# X. One idea I rejected
+
+- I rejected automatically fixing conflicts with something like `POST /conflicts/fix`.
+
+- Automatically moving a lesson or changing its tutor or room could make decisions the owner has not approved and could create another conflict somewhere else.
+
+- I decided reporting the problem clearly is safer for this prototype.
