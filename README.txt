@@ -1,12 +1,29 @@
-Export taken from the front-desk spreadsheet on 2026-03-10, then tidied by us
-before it reached you.
+# Bright Path Conflict Detection
 
-One row per lesson, one lesson_id per row. Dates are ISO (YYYY-MM-DD), times
-are 24-hour local, duration_min is a whole number of minutes, and tutor_id
-joins to tutors.csv. status is one of booked, cancelled, no_show. cancelled_at
-is set only on cancelled rows. Every row parses and every identifier resolves;
-there is nothing here you need to repair first.
+A small API that checks the supplied lesson export for overlapping student, tutor and room bookings.
 
-What the rows describe is a different matter. They are what the centre
-actually ran that week, which is not always what the rules say should have
-happened.
+## Install
+
+```bash
+pip install -r requirements.txt
+```
+
+## Run
+
+```bash
+uvicorn main:app --reload
+```
+
+Then open:
+
+`http://127.0.0.1:8000/conflicts`
+
+## Conflict types
+
+- `student_overlap`
+- `tutor_overlap`
+- `room_overlap`
+
+Cancelled lessons are ignored because they no longer occupy a scheduling slot.
+
+The original CSV files are treated as seed data and are not modified.
